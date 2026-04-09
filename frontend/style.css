@@ -1,0 +1,221 @@
+/* ═══════════════════════════════════════════════════════
+   Digital Ledger — Regulatory Compliance Dashboard
+   Supplemental CSS (Tailwind-compatible overrides)
+   ═══════════════════════════════════════════════════════ */
+
+/* ── Global Reset Supplements ── */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+/* ── Nav Active State ── */
+.nav-item.nav-active {
+  background-color: #ffffff;
+  color: #0d9488; /* teal-600 */
+  font-weight: 700;
+  box-shadow: 0 1px 6px rgba(5, 17, 37, 0.08);
+}
+
+.dark .nav-item.nav-active {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #2dd4bf;
+}
+
+/* ── Active Range Button ── */
+.time-range-btn.active-range {
+  background-color: #ffffff;
+  color: #051125;
+  box-shadow: 0 1px 4px rgba(5, 17, 37, 0.1);
+  font-weight: 700;
+}
+
+/* ── Mobile Nav Active ── */
+.mobile-nav-item.active-mobile {
+  color: #0d9488;
+}
+
+/* ── ApexCharts Overrides ── */
+.apexcharts-toolbar { display: none !important; }
+.apexcharts-tooltip {
+  background: #ffffff !important;
+  border: 1px solid #e1e3e4 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 24px rgba(5, 17, 37, 0.12) !important;
+  font-family: 'Inter', sans-serif !important;
+}
+.apexcharts-tooltip-title {
+  background: #f3f4f5 !important;
+  border-bottom: 1px solid #e7e8e9 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: #45474d !important;
+}
+.apexcharts-tooltip-text { color: #051125 !important; font-size: 12px !important; }
+.apexcharts-xaxis-label, .apexcharts-yaxis-label { 
+  fill: #75777d !important; 
+  font-family: 'Inter', sans-serif !important;
+}
+.apexcharts-grid-borders line, .apexcharts-grid line {
+  stroke: #c5c6cd !important;
+  stroke-opacity: 0.35 !important;
+}
+
+/* ── Audit Search Input ── */
+#audit-search {
+  font-family: 'Inter', sans-serif;
+  background: #f3f4f5;
+  border: 1px solid #e1e3e4;
+  border-radius: 12px;
+  padding: 10px 12px 10px 40px;
+  font-size: 14px;
+  color: #191c1d;
+  width: 100%;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+#audit-search::placeholder { color: #75777d; }
+#audit-search:focus {
+  outline: none;
+  border-color: #14b8a6;
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+  background: #ffffff;
+}
+
+/* ── Timeline Connector ── */
+.timeline-line {
+  width: 1px;
+  flex: 1;
+  background: linear-gradient(to bottom, #c5c6cd 0%, transparent 100%);
+  margin-top: -2px;
+  min-height: 24px;
+}
+
+/* ── Alert List Items ── */
+#alerts-list > div {
+  transition: background-color 0.2s ease;
+}
+#alerts-list > div:hover {
+  background-color: #ffffff;
+  cursor: pointer;
+}
+
+/* ── KPI Card Hover ── */
+.kpi-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.kpi-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px rgba(5, 17, 37, 0.09);
+}
+
+/* ── FAB ── */
+#fab-btn {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+#fab-btn:hover {
+  transform: scale(1.1) rotate(45deg);
+  box-shadow: 0 16px 32px rgba(5, 17, 37, 0.25);
+}
+
+/* ── Analyze Button Loading State ── */
+#analyze-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ── Skeleton Loader ── */
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position:  400px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, #edeeef 25%, #e7e8e9 50%, #edeeef 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+  border-radius: 6px;
+}
+
+/* ── Animate bar chart bars ── */
+@keyframes growUp {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+.bar-animate {
+  transform-origin: bottom;
+  animation: growUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* ── Pulsing Status Dot ── */
+@keyframes breathe {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.5); }
+  50%       { box-shadow: 0 0 0 7px rgba(20, 184, 166, 0); }
+}
+.status-dot { animation: breathe 2.2s ease-in-out infinite; }
+
+/* ── Blinking Alert Dot ── */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.45; transform: scale(1.5); }
+}
+.pulse-dot { animation: pulse-dot 1.4s ease-in-out infinite; }
+
+/* ── Mobile Sidebar Overlay ── */
+#sidebar-overlay {
+  transition: opacity 0.3s ease;
+}
+#sidebar-overlay.show {
+  display: flex !important;
+  opacity: 1;
+}
+
+/* ── Notification Badge ── */
+.notif-badge {
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 8px; height: 8px;
+  background: #ba1a1a;
+  border-radius: 50%;
+  border: 1.5px solid #ffffff;
+  pointer-events: none;
+}
+
+/* ── Font smoothing ── */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: 'Inter', sans-serif;
+}
+
+/* ── Custom Scrollbar ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c5c6cd; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #75777d; }
+
+/* ── Material Symbols sizing ── */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  user-select: none;
+}
+
+/* ── Progress bar animation ── */
+@keyframes progressFill {
+  from { width: 0; }
+  to   { width: var(--fill-width, 85%); }
+}
+.progress-fill-animated {
+  animation: progressFill 1.2s cubic-bezier(0.34, 1.2, 0.64, 1) forwards;
+}
+
+/* ── Audit timeline filter highlight ── */
+.timeline-entry.highlight-match .text-primary {
+  background: #fef9c3;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+.timeline-entry.hidden-entry { display: none; }
+
+/* ── Responsive tweaks ── */
+@media (max-width: 640px) {
+  #trading-chart { min-height: 200px; }
+  #market-chart  { min-height: 220px; }
+}

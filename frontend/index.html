@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <meta name="description" content="Digital Ledger - A real-time regulatory compliance dashboard for institutional trading surveillance, risk monitoring, and audit trail management."/>
+  <title>Digital Ledger - Regulatory Compliance Dashboard</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+
+  <!-- Material Symbols -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+
+  <!-- ApexCharts -->
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+  <!-- Tailwind Config -->
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "on-surface-variant": "#45474d",
+            "primary-container": "#1b263b",
+            "on-tertiary": "#ffffff",
+            "primary-fixed": "#d7e2ff",
+            "on-background": "#191c1d",
+            "surface-dim": "#d9dadb",
+            "surface-tint": "#545e76",
+            "on-surface": "#191c1d",
+            "on-tertiary-container": "#359b9b",
+            "primary-fixed-dim": "#bbc6e2",
+            "on-primary-fixed": "#101b30",
+            "surface-container": "#edeeef",
+            "error": "#ba1a1a",
+            "surface-bright": "#f8f9fa",
+            "secondary-fixed-dim": "#afc9ea",
+            "on-primary-fixed-variant": "#3c475d",
+            "outline-variant": "#c5c6cd",
+            "tertiary-fixed-dim": "#76d6d5",
+            "secondary": "#47607e",
+            "on-error-container": "#93000a",
+            "error-container": "#ffdad6",
+            "on-error": "#ffffff",
+            "outline": "#75777d",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-fixed": "#001d36",
+            "on-tertiary-fixed": "#002020",
+            "surface": "#f8f9fa",
+            "surface-container-low": "#f3f4f5",
+            "background": "#f8f9fa",
+            "inverse-primary": "#bbc6e2",
+            "inverse-surface": "#2e3132",
+            "secondary-container": "#c2dcff",
+            "on-secondary": "#ffffff",
+            "on-secondary-fixed-variant": "#2f4865",
+            "tertiary-container": "#002b2b",
+            "inverse-on-surface": "#f0f1f2",
+            "primary": "#051125",
+            "tertiary": "#001414",
+            "surface-container-highest": "#e1e3e4",
+            "on-primary-container": "#828da7",
+            "surface-container-high": "#e7e8e9",
+            "on-primary": "#ffffff",
+            "on-secondary-container": "#48617e",
+            "secondary-fixed": "#d1e4ff",
+            "on-tertiary-fixed-variant": "#004f4f",
+            "tertiary-fixed": "#93f2f2",
+            "surface-variant": "#e1e3e4"
+          },
+          borderRadius: {
+            DEFAULT: "0.125rem",
+            lg: "0.25rem",
+            xl: "0.5rem",
+            "2xl": "1rem",
+            full: "0.75rem"
+          },
+          fontFamily: {
+            headline: ["Manrope", "sans-serif"],
+            body: ["Inter", "sans-serif"],
+            label: ["Inter", "sans-serif"]
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="/static/style.css"/>
+
+  <style>
+    body { min-height: max(884px, 100dvh); }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .tonal-transition { transition: background-color 0.3s ease; }
+
+    /* Animated bar chart bars */
+    @keyframes growUp {
+      from { transform: scaleY(0); transform-origin: bottom; }
+      to   { transform: scaleY(1); transform-origin: bottom; }
+    }
+    .bar-animate { animation: growUp 0.8s ease forwards; }
+
+    /* Pulse dot */
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.4); }
+    }
+    .pulse-dot { animation: pulse-dot 1.5s ease-in-out infinite; }
+
+    /* Smooth number counter */
+    .kpi-number { transition: all 0.6s ease; }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #c5c6cd; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #75777d; }
+
+    /* Sidebar active link indicator */
+    .nav-active { position: relative; }
+    .nav-active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 60%;
+      background: #14b8a6;
+      border-radius: 0 2px 2px 0;
+    }
+
+    /* Status indicator breathing */
+    @keyframes breathe {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.4); }
+      50% { box-shadow: 0 0 0 6px rgba(20, 184, 166, 0); }
+    }
+    .status-dot { animation: breathe 2s ease-in-out infinite; }
+
+    /* Card hover lift */
+    .kpi-card { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(5,17,37,0.08); }
+
+    /* FAB hover */
+    .fab { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .fab:hover { transform: scale(1.1) rotate(45deg); box-shadow: 0 12px 24px rgba(5,17,37,0.3); }
+
+    /* Timeline connector */
+    .timeline-line { 
+      width: 1px; 
+      flex: 1; 
+      background: linear-gradient(to bottom, #c5c6cd, transparent);
+      margin-top: -2px;
+    }
+
+    /* Alert severity badge pulse */
+    .severity-high { animation: pulse-dot 1.5s ease-in-out infinite; }
+
+    /* Skeleton loading */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #edeeef 25%, #e1e3e4 50%, #edeeef 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 4px;
+    }
+
+    /* Search focus ring */
+    #audit-search:focus { outline: none; box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.4); }
+
+    /* Notification badge */
+    .notif-badge {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 8px; height: 8px;
+      background: #ba1a1a;
+      border-radius: 50%;
+      border: 1.5px solid white;
+    }
+  </style>
+</head>
+
+<body class="bg-surface font-body text-on-surface antialiased">
+
+<!-- ══════════════════ SIDEBAR (Desktop) ══════════════════ -->
+<aside id="sidebar" class="hidden md:flex h-screen w-72 flex-col fixed left-0 top-0 bg-slate-50 dark:bg-slate-900 border-r border-slate-200/60 dark:border-slate-800/40 z-40 transition-all duration-300">
+  <div class="flex flex-col h-full p-4 gap-2">
+
+    <!-- Logo -->
+    <div class="px-4 py-8">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-primary-container flex items-center justify-center shadow-lg">
+          <span class="material-symbols-outlined text-white text-lg" style="font-size:18px">shield</span>
+        </div>
+        <span class="font-headline font-bold text-slate-900 dark:text-slate-50 text-xl tracking-tight">Digital Ledger</span>
+      </div>
+    </div>
+
+    <!-- Profile -->
+    <div class="flex items-center gap-3 px-4 py-4 mb-2 bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700">
+      <div class="w-10 h-10 rounded-full bg-gradient-to-br from-teal-500 to-primary-container flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+        FS
+      </div>
+      <div class="flex flex-col min-w-0">
+        <span class="font-headline font-bold text-slate-900 dark:text-slate-50 text-sm truncate">Financial Sentinel</span>
+        <span class="font-label text-[10px] uppercase tracking-wider text-slate-500">Institutional Access</span>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex flex-col gap-1 mt-2">
+      <a id="nav-dashboard" class="nav-item nav-active flex items-center gap-3 px-4 py-3 bg-white dark:bg-slate-800 text-teal-600 dark:text-teal-400 rounded-xl shadow-sm font-bold transition-all duration-300 ease-in-out cursor-pointer" href="#" data-tab="dashboard">
+        <span class="material-symbols-outlined text-base">dashboard</span>
+        <span class="font-label text-sm font-semibold uppercase tracking-wider">Dashboard</span>
+      </a>
+      <a id="nav-trading" class="nav-item flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-white/5 rounded-xl transition-all duration-300 ease-in-out cursor-pointer" href="#" data-tab="trading">
+        <span class="material-symbols-outlined text-base">query_stats</span>
+        <span class="font-label text-sm font-medium uppercase tracking-wider">Trading Monitor</span>
+      </a>
+      <a id="nav-portfolio" class="nav-item flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-white/5 rounded-xl transition-all duration-300 ease-in-out cursor-pointer" href="#" data-tab="portfolio">
+        <span class="material-symbols-outlined text-base">analytics</span>
+        <span class="font-label text-sm font-medium uppercase tracking-wider">Portfolio Risk</span>
+      </a>
+      <a id="nav-reports" class="nav-item flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-white/5 rounded-xl transition-all duration-300 ease-in-out cursor-pointer" href="#" data-tab="reports">
+        <span class="material-symbols-outlined text-base">description</span>
+        <span class="font-label text-sm font-medium uppercase tracking-wider">Regulatory Reports</span>
+      </a>
+    </nav>
+
+    <!-- Bottom Version -->
+    <div class="mt-auto px-4 py-4 border-t border-slate-200/40 dark:border-slate-700/40">
+      <div class="flex items-center justify-between">
+        <span class="font-label text-[10px] text-slate-400">v4.2.0</span>
+        <span class="font-label text-[10px] text-teal-500 font-semibold">● Live</span>
+      </div>
+    </div>
+
+  </div>
+</aside>
+
+<!-- ══════════════════ MAIN CONTENT ══════════════════ -->
+<main class="md:ml-72 min-h-screen">
+
+  <!-- Top App Bar -->
+  <header class="w-full sticky top-0 z-50 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl border-b border-slate-200/50 dark:border-slate-800/30 shadow-sm">
+    <div class="flex items-center justify-between px-6 py-4 w-full">
+      <div class="flex items-center gap-4">
+        <!-- Mobile Menu Toggle -->
+        <button id="mobile-menu-btn" class="md:hidden text-slate-700 dark:text-slate-300 hover:bg-slate-200/50 p-2 rounded-xl transition-colors">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+        <h1 class="font-headline font-bold tracking-tight text-xl text-slate-900 dark:text-slate-50" id="page-title">Dashboard Overview</h1>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <!-- System Status -->
+        <div class="hidden sm:flex items-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-full text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-teal-500 mr-2 status-dot"></span>
+          System Online
+        </div>
+
+        <!-- Live Clock -->
+        <div class="hidden md:flex items-center text-xs text-slate-500 font-mono bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-full">
+          <span id="live-clock">--:--:-- UTC</span>
+        </div>
+
+        <!-- Notifications -->
+        <button id="notif-btn" class="relative text-slate-700 dark:text-slate-300 hover:bg-slate-200/50 p-2 rounded-xl transition-colors">
+          <span class="material-symbols-outlined">notifications</span>
+          <span class="notif-badge"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════ DASHBOARD TAB ══════ -->
+  <div id="tab-dashboard" class="tab-content p-6 lg:p-10 space-y-8">
+
+    <!-- Hero Header -->
+    <section class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div class="space-y-1">
+        <p class="font-label text-xs uppercase tracking-[0.2em] text-on-surface-variant">Global Surveillance</p>
+        <h2 class="font-headline font-extrabold text-3xl md:text-4xl text-primary tracking-tight">System Status: <span class="text-teal-600">Active</span></h2>
+        <p class="text-sm text-slate-500 max-w-md">Real-time compliance monitoring across all institutional desks. Last sync: <span id="last-sync" class="font-semibold text-primary">just now</span></p>
+      </div>
+      <div class="flex gap-3 flex-wrap">
+        <button id="gen-report-btn" class="flex items-center gap-2 bg-white border border-slate-200 text-slate-700 px-6 py-2.5 rounded-xl font-semibold text-sm hover:bg-slate-50 hover:border-slate-300 transition-all shadow-sm">
+          <span class="material-symbols-outlined text-base">download</span>
+          Generate Report
+        </button>
+        <button id="initiate-audit-btn" class="flex items-center gap-2 bg-gradient-to-br from-primary to-primary-container text-white px-6 py-2.5 rounded-xl font-semibold text-sm shadow-lg hover:opacity-90 transition-all">
+          <span class="material-symbols-outlined text-base">gavel</span>
+          Initiate Audit
+        </button>
+      </div>
+    </section>
+
+    <!-- KPI Bento Grid -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+      <!-- Total Trades -->
+      <div class="kpi-card bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+        <div class="flex justify-between items-start mb-5">
+          <div class="p-3 bg-secondary-container rounded-xl text-on-secondary-container">
+            <span class="material-symbols-outlined">trending_up</span>
+          </div>
+          <span class="text-[10px] font-bold text-teal-700 bg-teal-50 border border-teal-100 px-2 py-1 rounded-full">+12.5%</span>
+        </div>
+        <div class="space-y-1">
+          <h3 class="text-on-surface-variant text-[10px] font-bold uppercase tracking-widest">Total Trades Monitored</h3>
+          <p class="text-2xl font-headline font-extrabold text-primary kpi-number" id="kpi-trades">142,850</p>
+          <p class="text-xs text-slate-400">Across all institutional desks</p>
+        </div>
+      </div>
+
+      <!-- Compliance Alerts -->
+      <div class="kpi-card bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+        <div class="flex justify-between items-start mb-5">
+          <div class="p-3 bg-error-container rounded-xl text-on-error-container">
+            <span class="material-symbols-outlined">warning</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-error pulse-dot"></span>
+            <span class="text-[10px] font-bold text-red-700">Live</span>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <h3 class="text-on-surface-variant text-[10px] font-bold uppercase tracking-widest">Compliance Alerts</h3>
+          <p class="text-2xl font-headline font-extrabold text-primary kpi-number" id="kpi-alerts">24 Active</p>
+          <p class="text-xs text-slate-400">Require immediate review</p>
+        </div>
+      </div>
+
+      <!-- Risk Exposure -->
+      <div class="kpi-card bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+        <div class="flex justify-between items-start mb-5">
+          <div class="p-3 bg-tertiary-fixed-dim rounded-xl text-on-tertiary-fixed-variant">
+            <span class="material-symbols-outlined">shield</span>
+          </div>
+          <span class="text-[10px] font-bold text-slate-600 bg-slate-100 border border-slate-200 px-2 py-1 rounded-full">Stable</span>
+        </div>
+        <div class="space-y-1">
+          <h3 class="text-on-surface-variant text-[10px] font-bold uppercase tracking-widest">Risk Exposure</h3>
+          <p class="text-2xl font-headline font-extrabold text-primary kpi-number" id="kpi-risk">$4.2M</p>
+          <p class="text-xs text-slate-400">Within Basel III thresholds</p>
+        </div>
+      </div>
+
+      <!-- Pending Reports -->
+      <div class="kpi-card bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+        <div class="flex justify-between items-start mb-5">
+          <div class="p-3 bg-primary-fixed rounded-xl text-on-primary-fixed-variant">
+            <span class="material-symbols-outlined">task_alt</span>
+          </div>
+          <span class="text-[10px] font-bold text-teal-700 bg-teal-50 border border-teal-100 px-2 py-1 rounded-full">85% Clean</span>
+        </div>
+        <div class="space-y-1">
+          <h3 class="text-on-surface-variant text-[10px] font-bold uppercase tracking-widest">Pending Reports</h3>
+          <p class="text-2xl font-headline font-extrabold text-primary kpi-number" id="kpi-reports">12 Due</p>
+          <p class="text-xs text-slate-400">Deadline within 48 hours</p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Main Data Visuals -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+
+      <!-- Trading Trends Chart (Large) -->
+      <div class="xl:col-span-2 bg-white rounded-2xl p-8 shadow-sm border border-slate-100">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+          <div>
+            <h3 class="font-headline font-bold text-xl text-primary">Trading Activity Trends</h3>
+            <p class="text-sm text-on-surface-variant">Real-time volume analysis across institutional desks</p>
+          </div>
+          <div class="flex bg-slate-100 p-1 rounded-xl gap-1">
+            <button class="time-range-btn active-range px-4 py-1.5 text-xs font-bold bg-white text-primary rounded-lg shadow-sm transition-all" data-range="24h">24H</button>
+            <button class="time-range-btn px-4 py-1.5 text-xs font-bold text-slate-500 hover:text-primary rounded-lg transition-all" data-range="7d">7D</button>
+            <button class="time-range-btn px-4 py-1.5 text-xs font-bold text-slate-500 hover:text-primary rounded-lg transition-all" data-range="1m">1M</button>
+          </div>
+        </div>
+
+        <!-- ApexCharts Container -->
+        <div id="trading-chart" class="w-full" style="min-height: 240px;"></div>
+
+        <div class="flex justify-between mt-6 pt-6 border-t border-slate-100">
+          <div class="flex gap-8">
+            <div>
+              <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Avg. Vol</p>
+              <p class="text-lg font-headline font-bold text-primary" id="avg-vol">12.4k</p>
+            </div>
+            <div>
+              <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Peak Vol</p>
+              <p class="text-lg font-headline font-bold text-teal-600" id="peak-vol">28.9k</p>
+            </div>
+            <div>
+              <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Anomalies</p>
+              <p class="text-lg font-headline font-bold text-red-600" id="anomaly-count">3</p>
+            </div>
+          </div>
+          <button class="flex items-center gap-1.5 text-primary text-sm font-bold hover:underline group">
+            View Detailed Log
+            <span class="material-symbols-outlined text-base group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Recent Alerts Panel -->
+      <div class="bg-surface-container-high rounded-2xl overflow-hidden flex flex-col shadow-sm border border-slate-100">
+        <div class="p-6 border-b border-slate-100 bg-white/50">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-headline font-bold text-lg text-primary">Recent Alerts</h3>
+              <p class="text-xs text-on-surface-variant mt-0.5">Pending investigative review</p>
+            </div>
+            <span class="bg-error-container text-on-error-container text-xs font-bold px-2.5 py-1 rounded-full">24</span>
+          </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto" id="alerts-list">
+          <!-- Alert items injected by JS -->
+          <div class="p-5 border-b border-slate-100 hover:bg-white transition-colors cursor-pointer group">
+            <div class="flex justify-between items-start mb-2">
+              <span class="bg-error-container text-on-error-container text-[10px] px-2 py-0.5 rounded-full font-bold tracking-tight">HIGH SEVERITY</span>
+              <span class="text-[10px] text-on-surface-variant font-medium">12m ago</span>
+            </div>
+            <h4 class="font-headline font-bold text-sm text-primary mb-1">Unusual Volume: HK-742</h4>
+            <p class="text-xs text-on-surface-variant leading-relaxed">Exceeded standard deviation by 4.2x in pre-market trading.</p>
+          </div>
+          <div class="p-5 border-b border-slate-100 hover:bg-white transition-colors cursor-pointer group">
+            <div class="flex justify-between items-start mb-2">
+              <span class="bg-secondary-container text-on-secondary-container text-[10px] px-2 py-0.5 rounded-full font-bold tracking-tight">MEDIUM SEVERITY</span>
+              <span class="text-[10px] text-on-surface-variant font-medium">45m ago</span>
+            </div>
+            <h4 class="font-headline font-bold text-sm text-primary mb-1">Pattern Match: Layering</h4>
+            <p class="text-xs text-on-surface-variant leading-relaxed">Detected suspicious cancellation pattern in Sector G.</p>
+          </div>
+          <div class="p-5 hover:bg-white transition-colors cursor-pointer group">
+            <div class="flex justify-between items-start mb-2">
+              <span class="bg-tertiary-fixed text-on-tertiary-fixed-variant text-[10px] px-2 py-0.5 rounded-full font-bold tracking-tight">LOW SEVERITY</span>
+              <span class="text-[10px] text-on-surface-variant font-medium">1h ago</span>
+            </div>
+            <h4 class="font-headline font-bold text-sm text-primary mb-1">Protocol Drift: LDN-02</h4>
+            <p class="text-xs text-on-surface-variant leading-relaxed">Minor latency breach in execution reporting cycle.</p>
+          </div>
+        </div>
+
+        <div class="p-4 bg-white border-t border-slate-100 text-center">
+          <a class="text-xs font-bold text-primary hover:underline" href="#">View All Notifications →</a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Audit Trail Timeline -->
+    <section class="bg-white rounded-2xl p-8 shadow-sm border border-slate-100">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+        <div>
+          <h3 class="font-headline font-bold text-xl text-primary">Audit Trail Timeline</h3>
+          <p class="text-sm text-on-surface-variant">System-wide regulatory snapshots</p>
+        </div>
+        <div class="relative w-full md:w-72">
+          <span class="absolute inset-y-0 left-3 flex items-center text-slate-400">
+            <span class="material-symbols-outlined text-[18px]">search</span>
+          </span>
+          <input id="audit-search" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm placeholder-slate-400 transition-all" placeholder="Search audit logs..." type="text"/>
+        </div>
+      </div>
+
+      <div class="space-y-0" id="audit-timeline">
+        <!-- Timeline entries -->
+        <div class="timeline-entry group flex gap-6 items-stretch">
+          <div class="flex flex-col items-center">
+            <div class="w-3 h-3 rounded-full bg-teal-500 z-10 flex-shrink-0 shadow-sm shadow-teal-200 mt-0.5"></div>
+            <div class="timeline-line"></div>
+          </div>
+          <div class="pb-8">
+            <div class="flex flex-wrap items-center gap-3 mb-1">
+              <span class="text-sm font-bold text-primary">SEC Rule 606 Disclosure</span>
+              <span class="bg-tertiary-fixed text-on-tertiary-fixed-variant text-[9px] px-2.5 py-1 rounded-full font-bold tracking-wide">VERIFIED</span>
+            </div>
+            <p class="text-xs text-on-surface-variant">Processed at 09:00 UTC by <span class="font-mono text-primary/70">Automator_v4</span></p>
+          </div>
+        </div>
+
+        <div class="timeline-entry group flex gap-6 items-stretch">
+          <div class="flex flex-col items-center">
+            <div class="w-3 h-3 rounded-full bg-slate-300 z-10 flex-shrink-0 mt-0.5"></div>
+            <div class="timeline-line"></div>
+          </div>
+          <div class="pb-8">
+            <div class="flex flex-wrap items-center gap-3 mb-1">
+              <span class="text-sm font-bold text-primary">Market Integrity Sweep</span>
+              <span class="bg-surface-container-highest text-on-surface-variant text-[9px] px-2.5 py-1 rounded-full font-bold tracking-wide">PENDING</span>
+            </div>
+            <p class="text-xs text-on-surface-variant">Scheduled for next batch cycle — <span class="font-mono text-primary/70">14:00 UTC</span></p>
+          </div>
+        </div>
+
+        <div class="timeline-entry group flex gap-6 items-stretch">
+          <div class="flex flex-col items-center">
+            <div class="w-3 h-3 rounded-full bg-amber-400 z-10 flex-shrink-0 mt-0.5"></div>
+            <div class="timeline-line"></div>
+          </div>
+          <div class="pb-8">
+            <div class="flex flex-wrap items-center gap-3 mb-1">
+              <span class="text-sm font-bold text-primary">FINRA Surveillance Check</span>
+              <span class="bg-amber-50 text-amber-700 border border-amber-100 text-[9px] px-2.5 py-1 rounded-full font-bold tracking-wide">IN REVIEW</span>
+            </div>
+            <p class="text-xs text-on-surface-variant">Manual review requested — <span class="font-mono text-primary/70">Analyst_08</span></p>
+          </div>
+        </div>
+
+        <div class="timeline-entry group flex gap-6 items-stretch">
+          <div class="flex flex-col items-center">
+            <div class="w-3 h-3 rounded-full bg-error z-10 flex-shrink-0 mt-0.5"></div>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-3 mb-1">
+              <span class="text-sm font-bold text-primary">Trade Reporting Latency Warning</span>
+              <span class="bg-error-container text-on-error-container text-[9px] px-2.5 py-1 rounded-full font-bold tracking-wide">ACTION REQUIRED</span>
+            </div>
+            <p class="text-xs text-on-surface-variant">Manual intervention requested on Node <span class="font-mono text-primary/70">NY-01</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ══════ TRADING MONITOR TAB ══════ -->
+  <div id="tab-trading" class="tab-content hidden p-6 lg:p-10 space-y-8">
+    <section>
+      <p class="font-label text-xs uppercase tracking-[0.2em] text-on-surface-variant">Live Feed</p>
+      <h2 class="font-headline font-extrabold text-3xl text-primary tracking-tight mt-1">Trading Monitor & Intelligence</h2>
+    </section>
+
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+      
+      <!-- Left Column: Search & Market Chart -->
+      <div class="xl:col-span-2 space-y-6">
+        <!-- Symbol Search -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+          <h3 class="font-headline font-bold text-lg text-primary mb-4 flex items-center gap-2">
+            <span class="material-symbols-outlined text-teal-600">search</span> Analyze Symbol
+          </h3>
+          <div class="flex gap-3 flex-wrap">
+            <div class="flex-1 min-w-48 flex items-center bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 gap-2 focus-within:ring-2 focus-within:ring-teal-500/50 transition-all">
+              <span class="material-symbols-outlined text-slate-400 text-[18px]">search</span>
+              <input type="text" id="symbol-search" placeholder="Search symbol (e.g. AAPL, TSLA)..." class="bg-transparent border-none outline-none text-sm w-full placeholder-slate-400 font-medium"/>
+            </div>
+            <button id="analyze-btn" class="flex items-center justify-center min-w-32 gap-2 bg-gradient-to-br from-primary to-primary-container text-white px-6 py-3 rounded-xl font-semibold text-sm hover:opacity-90 transition-all shadow-md">
+              <span class="material-symbols-outlined text-base">query_stats</span> Analyze
+            </button>
+          </div>
+        </div>
+
+        <!-- Market Chart -->
+        <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-100">
+          <div class="flex justify-between items-center mb-4">
+            <div>
+              <h3 class="font-headline font-bold text-xl text-primary" id="chart-symbol-title">Market Overview</h3>
+              <p class="text-sm text-on-surface-variant">30-day price trend analysis</p>
+            </div>
+          </div>
+          <div id="market-chart" style="min-height: 280px;"></div>
+        </div>
+      </div>
+
+      <!-- Right Column: P/L Calculator -->
+      <div class="space-y-6">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col h-full">
+          <h3 class="font-headline font-bold text-lg text-primary mb-1 flex items-center gap-2">
+            <span class="material-symbols-outlined text-amber-500">calculate</span>
+            Profit/Loss Estimator
+          </h3>
+          <p class="text-[10px] text-slate-400 mb-6">Monte Carlo predictive modeling</p>
+
+          <div class="space-y-4 flex-1">
+            <div>
+              <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 mb-1 block">Symbol</label>
+              <input type="text" id="pl-symbol" placeholder="AAPL" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm font-semibold text-primary focus:ring-1 focus:ring-teal-500 outline-none uppercase"/>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 mb-1 block">Quantity</label>
+                <input type="number" id="pl-quantity" value="100" min="1" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm font-semibold text-primary focus:ring-1 focus:ring-teal-500 outline-none"/>
+              </div>
+              <div>
+                <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 mb-1 block">Entry Price ($)</label>
+                <input type="number" id="pl-entry-price" placeholder="0.00" step="0.01" min="0.01" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm font-semibold text-primary focus:ring-1 focus:ring-teal-500 outline-none"/>
+              </div>
+            </div>
+            <div>
+              <label class="text-[10px] uppercase tracking-widest font-bold text-slate-500 mb-1 block">Time Horizon (Days)</label>
+              <input type="number" id="pl-horizon" value="30" min="1" max="365" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm font-semibold text-primary focus:ring-1 focus:ring-teal-500 outline-none"/>
+            </div>
+          </div>
+
+          <button id="pl-estimate-btn" class="w-full mt-6 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 py-3 rounded-xl font-bold text-sm transition-colors flex justify-center items-center gap-2">
+            Calculate Scenarios
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- P/L Results Card (Injected by JS) -->
+    <div id="pl-result-card" class="hidden transform transition-all duration-500"></div>
+
+    <!-- Agent Advice Card (Injected by JS) -->
+    <div id="advice-card" class="hidden transform transition-all duration-500"></div>
+
+  </div>
+
+  <!-- ══════ PORTFOLIO RISK TAB ══════ -->
+  <div id="tab-portfolio" class="tab-content hidden p-6 lg:p-10 space-y-8">
+    <section>
+      <p class="font-label text-xs uppercase tracking-[0.2em] text-on-surface-variant">Analysis</p>
+      <h2 class="font-headline font-extrabold text-3xl text-primary tracking-tight mt-1">Portfolio Risk</h2>
+    </section>
+    
+    <div id="portfolio-content" class="min-h-[400px]">
+      <!-- Content injected by app.js -->
+      <div class="flex flex-col items-center justify-center h-64 text-slate-400">
+        <span class="material-symbols-outlined text-4xl mb-4 animate-pulse">analytics</span>
+        <p class="font-headline font-bold text-lg text-slate-500">Loading Portfolio Data...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ REGULATORY REPORTS TAB ══════ -->
+  <div id="tab-reports" class="tab-content hidden p-6 lg:p-10 space-y-8">
+    <section>
+      <p class="font-label text-xs uppercase tracking-[0.2em] text-on-surface-variant">Compliance</p>
+      <h2 class="font-headline font-extrabold text-3xl text-primary tracking-tight mt-1">Regulatory Reports</h2>
+    </section>
+    
+    <div id="reports-content" data-loaded="0" class="min-h-[400px]">
+      <!-- Content injected by app.js -->
+      <div class="flex flex-col items-center justify-center h-64 text-slate-400">
+        <span class="material-symbols-outlined text-4xl mb-4 animate-pulse">description</span>
+        <p class="font-headline font-bold text-lg text-slate-500">Loading Reports Module...</p>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ══════════════════ MOBILE NAV ══════════════════ -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200/50 z-50 flex justify-around items-center px-2 py-3 shadow-lg">
+  <a class="mobile-nav-item flex flex-col items-center gap-1 text-teal-600 font-bold px-3 py-1 rounded-lg transition-all" href="#" data-tab="dashboard">
+    <span class="material-symbols-outlined text-xl">dashboard</span>
+    <span class="text-[10px] uppercase tracking-tighter">Dash</span>
+  </a>
+  <a class="mobile-nav-item flex flex-col items-center gap-1 text-slate-500 px-3 py-1 rounded-lg transition-all hover:text-teal-600" href="#" data-tab="trading">
+    <span class="material-symbols-outlined text-xl">query_stats</span>
+    <span class="text-[10px] uppercase tracking-tighter">Trade</span>
+  </a>
+  <a class="mobile-nav-item flex flex-col items-center gap-1 text-slate-500 px-3 py-1 rounded-lg transition-all hover:text-teal-600" href="#" data-tab="portfolio">
+    <span class="material-symbols-outlined text-xl">analytics</span>
+    <span class="text-[10px] uppercase tracking-tighter">Risk</span>
+  </a>
+  <a class="mobile-nav-item flex flex-col items-center gap-1 text-slate-500 px-3 py-1 rounded-lg transition-all hover:text-teal-600" href="#" data-tab="reports">
+    <span class="material-symbols-outlined text-xl">description</span>
+    <span class="text-[10px] uppercase tracking-tighter">Reports</span>
+  </a>
+</nav>
+
+<!-- ══════════════════ FAB ══════════════════ -->
+<button id="fab-btn" class="fab fixed bottom-24 right-6 md:bottom-8 md:right-8 w-14 h-14 bg-gradient-to-br from-primary to-primary-container text-white rounded-full shadow-2xl flex items-center justify-center z-40">
+  <span class="material-symbols-outlined">add</span>
+</button>
+
+<!-- Mobile Sidebar Overlay -->
+<div id="sidebar-overlay" class="md:hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-30 hidden transition-opacity duration-300">
+  <aside class="w-72 h-full bg-white flex flex-col p-4 shadow-2xl">
+    <div class="flex items-center justify-between px-2 py-4 mb-4">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-white text-sm" style="font-size:14px">shield</span>
+        </div>
+        <span class="font-headline font-bold text-primary text-lg">Digital Ledger</span>
+      </div>
+      <button id="close-sidebar" class="text-slate-500 hover:text-slate-800 p-1">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <nav class="flex flex-col gap-1">
+      <a class="mobile-sidebar-item flex items-center gap-3 px-4 py-3 text-teal-600 bg-teal-50 rounded-xl font-semibold" href="#" data-tab="dashboard">
+        <span class="material-symbols-outlined">dashboard</span> Dashboard
+      </a>
+      <a class="mobile-sidebar-item flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 rounded-xl" href="#" data-tab="trading">
+        <span class="material-symbols-outlined">query_stats</span> Trading Monitor
+      </a>
+      <a class="mobile-sidebar-item flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 rounded-xl" href="#" data-tab="portfolio">
+        <span class="material-symbols-outlined">analytics</span> Portfolio Risk
+      </a>
+      <a class="mobile-sidebar-item flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 rounded-xl" href="#" data-tab="reports">
+        <span class="material-symbols-outlined">description</span> Regulatory Reports
+      </a>
+    </nav>
+  </aside>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

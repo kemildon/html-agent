@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+pandas
+numpy
+yfinance
+scikit-learn
+pydantic
+python-multipart
+jinja2
+reportlab
+python-dateutil
+httpx
